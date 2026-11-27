@@ -1,0 +1,161 @@
+{
+  "slide7_wallet_splitting": {
+    "categories": [
+      "1",
+      "2",
+      "5",
+      "10",
+      "50",
+      "100",
+      "1000",
+      "10000"
+    ],
+    "series": {
+      "Token-weighted": [
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "√tokens, one wallet": [
+        2.6,
+        2.6,
+        2.6,
+        2.6,
+        2.6,
+        2.6,
+        2.6,
+        2.6
+      ],
+      "√tokens, large holder splits wallets": [
+        2.6,
+        3.6,
+        5.6,
+        7.8,
+        15.9,
+        21.1,
+        45.8,
+        72.8
+      ]
+    },
+    "breakeven_wallets_median": 257,
+    "breakeven_wallets_p10_p90": [
+      170,
+      295
+    ],
+    "nakamoto_true": {
+      "1": 284.5,
+      "2": 279.0,
+      "5": 268.0,
+      "10": 256.0,
+      "50": 207.0,
+      "100": 174.0,
+      "1000": 14.0,
+      "10000": 1.0
+    },
+    "nakamoto_token_voting": 9.0
+  },
+  "slide8_negative_votes": {
+    "polarizer_bloc_share_to_win_50pct": {
+      "plurality": 33.3,
+      "qv_positive": 41.7,
+      "qv_signed": 56.8,
+      "utilitarian": null
+    },
+    "faction_share_to_win_50pct": {
+      "plurality": 22.6,
+      "qv_positive": 24.2,
+      "qv_signed": 29.9,
+      "qv_signed_sincere": 39.4
+    },
+    "attack_cost_pct_by_n": {
+      "plurality": {
+        "2": 26.9,
+        "3": 17.7,
+        "5": 11.7,
+        "10": 7.4,
+        "20": 5.2
+      },
+      "qv_positive": {
+        "2": 26.9,
+        "3": 17.1,
+        "5": 10.8,
+        "10": 6.7,
+        "20": 4.0
+      },
+      "qv_signed": {
+        "2": 26.9,
+        "3": 15.1,
+        "5": 8.2,
+        "10": 4.5,
+        "20": 2.5
+      }
+    }
+  },
+  "slide9_n_candidates": {
+    "categories": [
+      "2",
+      "3",
+      "5",
+      "10",
+      "20"
+    ],
+    "efficiency": {
+      "plurality": [
+        74.7,
+        80.7,
+        82.7,
+        82.1,
+        79.6
+      ],
+      "qv_positive": [
+        74.7,
+        82.1,
+        85.1,
+        87.7,
+        88.4
+      ],
+      "qv_signed": [
+        74.7,
+        83.7,
+        88.2,
+        89.9,
+        90.8
+      ],
+      "sqrt_tokens": [
+        74.9,
+        83.8,
+        88.3,
+        89.8,
+        90.5
+      ],
+      "token_plurality": [
+        58.1,
+        68.5,
+        69.0,
+        68.7,
+        64.2
+      ]
+    },
+    "series": {
+      "QV ± gain vs 1p1v (pts)": [
+        0.0,
+        3.1,
+        5.4,
+        7.8,
+        11.2
+      ],
+      "QV + gain vs 1p1v (pts)": [
+        0.0,
+        1.4,
+        2.4,
+        5.6,
+        8.8
+      ]
+    }
+  }
+}
