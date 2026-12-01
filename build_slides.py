@@ -1,6 +1,8 @@
 """Generates final_project_outline.pptx next to this file.
 Requires: pip install python-pptx
 Run: python3 build_slides.py
+Slides 7-10 read their numbers from simulation/results/summary.json (regenerate with
+simulation/run_all.py first if the simulation changes).
 Note: re-running overwrites final_project_outline.pptx, including any hand edits.
 """
 from pptx import Presentation
@@ -9,10 +11,16 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.chart.data import CategoryChartData
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_MARKER_STYLE, XL_LABEL_POSITION
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
+import json, os
+
+HERE=os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE,"simulation","results","summary.json")) as fh: SIM=json.load(fh)
 
 BG=RGBColor(0x17,0x17,0x1C); PANEL=RGBColor(0x26,0x26,0x2E); LIME=RGBColor(0xC6,0xF4,0x32)
 CORAL=RGBColor(0xFF,0x6B,0x5B); VIOLET=RGBColor(0x9B,0x8C,0xFF); WHITE=RGBColor(0xF4,0xF4,0xF6); MUTED=RGBColor(0x9A,0x9A,0xA8)
+SKY=RGBColor(0x5B,0xC8,0xF5); SOFT=RGBColor(0xDD,0xDD,0xE4)
 H="Arial"; B="Calibri"; TOTAL=10
 
 p=Presentation(); p.slide_width=Inches(13.333); p.slide_height=Inches(7.5); blank=p.slide_layouts[6]
@@ -46,8 +54,30 @@ def chart_style(ch,t):
     ch.font.size=Pt(12); ch.font.name=B; ch.font.color.rgb=MUTED
     ch.has_legend=True; ch.legend.position=XL_LEGEND_POSITION.BOTTOM; ch.legend.include_in_layout=False
     ch.value_axis.major_gridlines.format.line.color.rgb=RGBColor(0x3A,0x3A,0x44); ch.value_axis.format.line.fill.background()
-def placeholder_tag(s,x,y,w):
-    text(s,x,y,w,0.35,"PLACEHOLDER DATA: replace with simulation output",size=11,color=CORAL,bold=True)
+def axis_title(ax,t):
+    ax.has_title=True; ax.axis_title.text_frame.text=t
+    r=ax.axis_title.text_frame.paragraphs[0].runs[0]; r.font.size=Pt(11); r.font.bold=False; r.font.name=B; r.font.color.rgb=MUTED
+def style_line(sr,c,dash=False,marker=XL_MARKER_STYLE.CIRCLE):
+    sr.smooth=False; sr.format.line.color.rgb=c; sr.format.line.width=Pt(2.75)
+    if dash: sr.format.line.dash_style=MSO_LINE_DASH_STYLE.DASH
+    sr.marker.style=marker; sr.marker.size=7
+    sr.marker.format.fill.solid(); sr.marker.format.fill.fore_color.rgb=c; sr.marker.format.line.color.rgb=BG
+def line_chart(s,x,y,w,h,cats,series,title,ymin=None,ymax=None,xlabel=None,ylabel=None,name=None):
+    cd=CategoryChartData(); cd.categories=cats
+    for n,vals,_c,_d in series: cd.add_series(n,vals)
+    gf=s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS,Inches(x),Inches(y),Inches(w),Inches(h),cd)
+    if name: gf.name=name
+    ch=gf.chart; chart_style(ch,title)
+    for sr,(_n,_v,c,d) in zip(ch.plots[0].series,series): style_line(sr,c,d)
+    va=ch.value_axis
+    if ymin is not None: va.minimum_scale=ymin
+    if ymax is not None: va.maximum_scale=ymax
+    if xlabel: axis_title(ch.category_axis,xlabel)
+    if ylabel: axis_title(va,ylabel)
+    ch.category_axis.format.line.color.rgb=RGBColor(0x3A,0x3A,0x44)
+    return ch
+def source(s,x,y,w,t):
+    text(s,x,y,w,0.35,t,size=10,color=MUTED)
 
 # 1
 s=new()
@@ -139,39 +169,83 @@ for k,(tag,c,h,d) in enumerate(items):
 notes(s,"Sources. Vitalik: preventing identity splitting under quadratic voting requires proof of personhood, and both proof of personhood and proof of participation need anti-collusion tools (he cites MACI) so voting power doesn't get sold via smart contracts; his bribery analysis (small bribe vs. tiny per-voter harm) and his skin-in-the-game section on individual accountability. Lalley & Weyl: results are stylized or approximate, high-stakes use is not advisable without more experimentation, and equal credit distribution is assumed (identity splitting would break that assumption). Jump Crypto, Sybil fixes and their flaws: identity solutions erode privacy; friction solutions erode as gas costs fall, snapshots go stale, CAPTCHAs can be beaten; challenge solutions need investigation and arbitration; minimum staking excludes small holders. Our own analysis (not stated directly by the sources): Limit 3 and Limit 4 apply Vitalik's accountability argument and QV's financial component to QV/SQV, and the point that square-root weighting alone doesn't stop vote buying extends his bribery math.")
 
 # 7
-s=new(); head(s,7,"Gaming and Perverse Incentives")
-text(s,0.6,1.9,4.8,4.8,["Strategic voters misreport intensity","Large holders split across wallets to evade the penalty","Incentive to bribe many cheap voters","Simulation: large holder's share of votes under each rule"],size=16,bullet=True)
-cd=CategoryChartData(); cd.categories=["1","2","5","10","50","100"]
-cd.add_series("Token-weighted",(60,60,60,60,60,60)); cd.add_series("QV, honest",(35,35,35,35,35,35)); cd.add_series("QV, large holder splits wallets",(35,42,50,55,59,60))
-gf=s.shapes.add_chart(XL_CHART_TYPE.LINE,Inches(5.7),Inches(1.8),Inches(7.0),Inches(4.8),cd); gf.name="Simulation chart (PLACEHOLDER DATA)"
-ch=gf.chart; chart_style(ch,"Large holder's vote share (%) vs wallets used")
-for sr,c in zip(ch.plots[0].series,[MUTED,LIME,CORAL]):
-    sr.format.line.color.rgb=c; sr.format.line.width=Pt(3); sr.smooth=False
-placeholder_tag(s,5.7,6.65,7)
-notes(s,"Replace placeholder series with real simulation results.")
+W=SIM["slide7_wallet_splitting"]; k_med=W["breakeven_wallets_median"]; k_lo,k_hi=W["breakeven_wallets_p10_p90"]
+split=W["series"]["√tokens, large holder splits wallets"]; nk=W["nakamoto_true"]
+s=new(); head(s,7,"Gaming: Wallet Splitting Undoes √ Voting")
+text(s,0.6,1.85,4.75,4.6,[
+    f"Honest √tokens voting cuts a 30% holder to {split[0]}% of the votes",
+    f"Splitting k ways multiplies votes by √k: about {k_med} wallets ({k_lo}–{k_hi}) restore its full 30%",
+    f"At 10,000 wallets it holds {split[-1]:.0f}% of votes, more than under token voting",
+    f"Nakamoto coefficient: ~{int(nk['1']+0.5)} if honest, {W['nakamoto_token_voting']:.0f} under token voting, {nk['10000']:.0f} at 10,000 wallets",
+    "Other incentives: misreport intensity, bribe many cheap voters"],size=15,bullet=True,after=9)
+cats=W["categories"]; ser=W["series"]
+line_chart(s,5.55,1.75,7.2,4.75,[f"{int(c):,}" for c in cats],[
+    ("1 token, 1 vote",ser["Token-weighted"],MUTED,False),
+    ("√tokens, one wallet",ser["√tokens, one wallet"],LIME,False),
+    ("√tokens, holder splits wallets",ser["√tokens, large holder splits wallets"],CORAL,False)],
+    "Large holder's share of votes (%) vs wallets used",ymin=0,ymax=80,xlabel="Wallets the large holder splits into",name="Wallet splitting chart")
+source(s,5.55,6.55,7.2,"Monte Carlo: holder owns 30% of supply, 999 other holders (Pareto 80/20), median of 200 populations.")
+box(s,0.6,6.5,4.75,0.6,CORAL)
+text(s,0.8,6.5,4.4,0.6,"Without Sybil resistance, √ voting can be worse than token voting.",size=13,color=BG,bold=True,anchor=MSO_ANCHOR.MIDDLE)
+notes(s,f"Simulation (simulation/qv_sim.py, experiment 1). One large holder owns 30% of token supply; 999 others share the rest with a Pareto (80/20) distribution. Under square-root voting, splitting T tokens across k wallets gives k*sqrt(T/k) = sqrt(k)*sqrt(T) votes. Break-even wallets k* = W*S^2/(1-W)^2, where S is the sum of the square roots of the other balances: median {k_med}, 10th-90th percentile {k_lo}-{k_hi}. Shares by wallets (1,2,5,10,50,100,1000,10000): {', '.join(str(v) for v in split)}%. Nakamoto coefficient (holder counted as one entity): {nk['1']:.0f} honest, {nk['100']:.0f} at 100 wallets, {nk['1000']:.0f} at 1,000, {nk['10000']:.0f} at 10,000; token voting {W['nakamoto_token_voting']:.0f}. Wallets are free to create, so 257 is a trivial cost. The break-even count grows with the number of other holders (simulation/results/breakeven_wallets.csv).")
 
 # 8
-s=new(); head(s,8,"Negative votes")
-text(s,0.6,1.7,12.1,0.6,"What if voters could spend credits against a proposal? Cost stays v², the sign is free.",size=18,color=MUTED)
-card(s,0.6,2.5,5.9,4.3,"UPSIDE",LIME,"Express opposition",["Voters signal how strongly they object","Protects a passionate minority","[Effect on large-holder / Sybil results]"])
-card(s,6.85,2.5,5.9,4.3,"RISKS",CORAL,"New attack surface",["Strategic negative voting and retaliation","Cheap sabotage of rivals' proposals","[Does the equilibrium change?]"])
-notes(s,"Discuss how signed votes change the optimisation and the gaming surface.")
+N=SIM["slide8_negative_votes"]; pol=N["polarizer_bloc_share_to_win_50pct"]; fac=N["faction_share_to_win_50pct"]; ac=N["attack_cost_pct_by_n"]
+s=new(); head(s,8,"Negative Votes: Better Blocking, More Leverage")
+text(s,0.6,1.6,12.1,0.5,"Voters can spend credits against an option. Cost stays v², the sign is free.",size=17,color=MUTED)
+cd=CategoryChartData(); cd.categories=["Divisive option's bloc","Strategic faction"]
+cd.add_series("1 person, 1 vote",(pol["plurality"],fac["plurality"]))
+cd.add_series("QV, positive only",(pol["qv_positive"],fac["qv_positive"]))
+cd.add_series("QV, positive + negative",(pol["qv_signed"],fac["qv_signed"]))
+gf=s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED,Inches(0.6),Inches(2.2),Inches(6.3),Inches(4.35),cd); gf.name="Negative votes chart"
+ch=gf.chart; chart_style(ch,"Share of voters needed to win half the time (%)")
+ch.value_axis.minimum_scale=0; ch.value_axis.maximum_scale=70
+for sr,c in zip(ch.plots[0].series,[MUTED,VIOLET,LIME]):
+    sr.format.fill.solid(); sr.format.fill.fore_color.rgb=c
+pl=ch.plots[0]; pl.gap_width=60; pl.has_data_labels=True; dl=pl.data_labels
+dl.number_format='0'; dl.number_format_is_linked=False; dl.position=XL_LABEL_POSITION.OUTSIDE_END; dl.font.size=Pt(12); dl.font.color.rgb=WHITE; dl.font.bold=True
+source(s,0.6,6.6,6.3,"Higher = harder to impose an option most voters dislike. 1,001 voters, 1,000 trials per point.")
+box(s,7.2,2.2,5.55,2.1,PANEL)
+text(s,7.45,2.3,5.1,0.35,"UPSIDE",size=13,color=LIME,font=H,bold=True)
+text(s,7.45,2.65,5.1,1.6,[f"Majorities can vote against a divisive option: its bloc needs ~{pol['qv_signed']:.0f}% to win, vs ~{pol['plurality']:.0f}% under 1p1v (ideal: 62.5%)",
+    "Opposition finally has a voice"],size=14,bullet=True,color=SOFT,after=5)
+box(s,7.2,4.45,5.55,2.1,PANEL)
+text(s,7.45,4.55,5.1,0.35,"RISKS",size=13,color=CORAL,font=H,bold=True)
+text(s,7.45,4.9,5.1,1.6,[f"Voting for your option and against the leader gives √2 the leverage: strategy cuts a faction's need from ~{fac['qv_signed_sincere']:.0f}% to ~{fac['qv_signed']:.0f}%",
+    f"Results are cheaper to flip: ~{ac['qv_signed']['20']}% of voters at 20 options vs ~{ac['plurality']['20']}% (1p1v)",
+    "Cheap sabotage of rivals' proposals"],size=14,bullet=True,color=SOFT,after=5)
+notes(s,f"Simulation experiments 2 and 3. Polarizer: 1 divisive option + 3 moderates; a bloc loves the divisive option and everyone else dislikes it, so it is the welfare-worse choice whenever its bloc is below 62.5%. Bloc share needed for it to win half the time: 1p1v {pol['plurality']}%, QV positive-only {pol['qv_positive']}%, QV with negative votes {pol['qv_signed']}%. Under 1p1v the majority splits across the moderates and cannot vote against it. Faction: 5 options; a faction pushes an option most voters dislike and votes strategically (under QV with negative votes: half its budget for its option, half against the frontrunner, which moves that margin by sqrt(2) times as much). Faction share needed to win half the time: 1p1v {fac['plurality']}%, QV positive-only {fac['qv_positive']}%, QV with negative votes {fac['qv_signed']}% (or {fac['qv_signed_sincere']}% if the faction votes sincerely). So on balance the majority's negative votes outweigh the attacker's extra leverage in this setup. Sabotage point (our interpretation of simulation/results/faction.csv, not in the README): with a 15% faction, strategic negative votes rarely win (3.5%) but cause an average welfare loss of about 18 points vs about 7 under 1p1v, likely because knocking out the frontrunner lets a mediocre option win.")
 
 # 9
-s=new(); head(s,9,"Effect of the number of candidates")
-text(s,0.6,1.9,4.8,4.8,["With 2 options QV is close to majority rule","More options give more room to express intensity","But the budget is spread thinner and strategy gets harder","Does QV's advantage grow with N?"],size=16,bullet=True)
-cd=CategoryChartData(); cd.categories=["2","3","5","10","20"]; cd.add_series("QV welfare gain vs 1p1v (%)",(0,4,9,14,17))
-gf=s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED,Inches(5.7),Inches(1.8),Inches(7.0),Inches(4.8),cd); gf.name="Candidates chart (PLACEHOLDER DATA)"
-ch=gf.chart; chart_style(ch,"QV welfare gain by number of candidates"); ch.has_legend=False
-ch.plots[0].series[0].format.fill.solid(); ch.plots[0].series[0].format.fill.fore_color.rgb=VIOLET
-placeholder_tag(s,5.7,6.65,7)
-notes(s,"Replace with simulation of welfare vs number of candidates.")
+C=SIM["slide9_n_candidates"]; eff=C["efficiency"]; gain=C["series"]["QV ± gain vs 1p1v (pts)"]; ncat=C["categories"]
+s=new(); head(s,9,"Effect of the Number of Candidates")
+line_chart(s,0.6,1.7,6.05,4.45,ncat,[
+    ("QV, positive + negative",eff["qv_signed"],LIME,False),
+    ("Square-root token voting",eff["sqrt_tokens"],CORAL,True),
+    ("QV, positive only",eff["qv_positive"],VIOLET,False),
+    ("1 person, 1 vote",eff["plurality"],MUTED,False),
+    ("1 token, 1 vote",eff["token_plurality"],SKY,False)],
+    "Efficiency of the winner (100 = best option)",ymin=50,ymax=95,xlabel="Number of options",name="Efficiency chart")
+line_chart(s,6.75,1.7,6.0,4.45,ncat,[
+    ("1 person, 1 vote",[ac["plurality"][c] for c in ncat],MUTED,False),
+    ("QV, positive only",[ac["qv_positive"][c] for c in ncat],VIOLET,False),
+    ("QV, positive + negative",[ac["qv_signed"][c] for c in ncat],LIME,False)],
+    "Attackers needed to flip the result (% of voters)",ymin=0,ymax=30,xlabel="Number of options",name="Attack cost chart")
+box(s,0.6,6.25,12.15,0.85,LIME)
+text(s,0.85,6.25,11.7,0.85,[f"2 options: QV = majority rule. At 20 options QV ± beats 1p1v by {gain[-1]:.0f} pts, but attackers need only {ac['qv_signed']['20']}% of voters ({ac['plurality']['20']}% for 1p1v).",
+    "1 token, 1 vote trails every rule by 12–17 pts."],size=14,color=BG,bold=True,anchor=MSO_ANCHOR.MIDDLE,after=2)
+notes(s,f"Simulation experiment 4: 1,001 voters in 4 blocs of random size, 2,000 trials per point. Efficiency: 100 = the utilitarian best option, 0 = an average option. With 2 options and equal budgets, every QV voter spends the whole budget on their side, so QV reduces to majority rule (gain 0); this matters because many DAO votes are yes/no. QV (with negative votes) gain over 1p1v by options 2,3,5,10,20: {', '.join(f'{g:.1f}' for g in gain)} points. Square-root token voting tracks QV almost exactly, provided nobody splits wallets. 1 token, 1 vote is worst because a few large balances drown out everyone else. Attack cost: extra coordinated voters (bribed voters or Sybil wallets, each with one voter's budget) needed to change the winner; it falls as options multiply because the winning margin shrinks, and is lowest for QV with negative votes because of the sqrt(2) leverage. Trade-off: the rule that picks best with many options is also the cheapest to flip.")
 
 # 10
 s=new(); head(s,10,"Conclusions and Remaining Questions")
-card(s,0.6,1.9,5.9,4.9,"CONCLUSIONS",LIME,"What we found",["QV and square-root voting move governance toward fairness: intensity of voter preference counts and power is less concentrated in majority tokenholders","Fairness has a cost: identity checks can conflict with crypto's ethos, and collusion needs anti-collusion tools","[Key finding from simulation]"])
-card(s,6.85,1.9,5.9,4.9,"OPEN QUESTIONS",VIOLET,"What's still unknown",["Can Sybil resistance be achieved without sacrificing privacy?","How far can fairness go while staying decentralized?","[Negative votes and N candidates]"])
-notes(s,"Close with the headline answer to each of the README questions.")
+card(s,0.6,1.9,5.9,4.9,"CONCLUSIONS",LIME,"What we found",[
+    "QV and √ voting make intensity count and dilute large holders: a 30% holder drops to 2.6% of votes, and QV picks better winners as options grow",
+    f"But only with one identity per voter: ~{k_med} wallets undo √ voting, 10,000 give a holder {split[-1]:.0f}%",
+    "Negative votes block divisive options but give attackers √2 leverage"],size=14)
+card(s,6.85,1.9,5.9,4.9,"OPEN QUESTIONS",VIOLET,"What's still unknown",[
+    "Can Sybil resistance be achieved without sacrificing privacy?",
+    "How far can fairness go while staying decentralized?",
+    "Can we keep QV's gains with many options while making results harder to flip (e.g. MACI against bribery)?"],size=14)
+notes(s,"Headline: a fairer vote is achievable, but not for free. The mechanisms work when each voter is one honest identity; proving that without giving up privacy and open access is the unsolved problem. Simulation caveats: synthetic preferences (4 voter blocs), sincere voters except where attackers are modelled, token holdings independent of preferences, attack cost counted in voters not dollars.")
 
-import os
-p.save(os.path.join(os.path.dirname(os.path.abspath(__file__)),"final_project_outline.pptx"))
+p.save(os.path.join(HERE,"final_project_outline.pptx"))
