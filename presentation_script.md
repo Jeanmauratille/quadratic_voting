@@ -24,7 +24,13 @@ Sample talking points for each slide of `final_project_outline.pptx`. Aim for ab
 ## Slide 3: Quadratic Voting: Mechanics and a Worked Example
 
 - The rule: you can vote as many times as you like, but you pay the **square** of your votes (cost = v²).
-- Walk the table: 1 vote costs 1, 2 votes cost 4, 3 votes cost 9. The next vote always costs more (2v+1), so each extra vote gets pricier.
+- Walk the table: 1 vote costs 1, 2 votes cost 4, 3 votes cost 9.
+- Explain the "Next vote costs" column: it is the **extra** credits you pay to go from your current number of votes to one more.
+  - Read each row as "if I already hold v votes, what does vote number v+1 cost?"
+  - Example: you hold 1 vote (total cost 1). Moving to 2 votes brings the total to 4, so the next vote costs 4 − 1 = **3** credits.
+  - Example: you hold 3 votes (total cost 9). Moving to 4 votes brings the total to 16, so the next vote costs 16 − 9 = **7** credits.
+  - The formula is 2v+1, so the price of each additional vote rises by 2 every time (3, 5, 7, 9...).
+  - Why it matters: the first votes are cheap and later ones are expensive, so you only keep buying votes on an issue while you care about it more than the rising price. That is how spending ends up tracking intensity.
 - Two ways to run it:
   - Multi-issue ballot: a credit budget spread across many options. Hard to use.
   - Single-issue ballot: voters pay to vote and proceeds go back to the community. Unpopular because it requires explicit payment.

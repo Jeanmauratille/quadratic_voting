@@ -123,26 +123,28 @@ for i,r in enumerate(rows):
         c.fill.solid(); c.fill.fore_color.rgb=LIME if i==0 else (PANEL if i%2 else RGBColor(0x1F,0x1F,0x26))
 # Right: worked example (multi-issue)
 box(s,6.7,4.65,6.0,2.15,PANEL)
-text(s,6.95,4.75,5.5,1.95,["WORKED EXAMPLE: MULTI-ISSUE BALLOT (illustrative)","Budget: 10 credits. You care 3x as much about issue A as issue B.","Best split: 3 votes on A (9 credits) + 1 vote on B (1 credit)."],size=14,color=RGBColor(0xDD,0xDD,0xE4),after=6)
+text(s,6.95,4.75,5.5,1.95,["Worked Example:","Budget: 10 credits. You care 3x as much about issue A as issue B.","Best split: 3 votes on A (9 credits) + 1 vote on B (1 credit)."],size=14,color=RGBColor(0xDD,0xDD,0xE4),after=6)
 notes(s,"Source: Jump Crypto. QV = individuals can vote multiple times but pay the square of those votes. Two implementations: (1) multi-issue ballot with a vote-credit budget, hard to use because voters must allocate credits and calculate summed squares; (2) single-issue ballot where voters pay and proceeds are redistributed to the community, unpopular because it requires explicit monetary payment. Worked example (illustrative): votes a=3k, b=k cost 9k²+k²=10k², so with a 10-credit budget k=1, giving 3 votes on A (9 credits) and 1 on B (1 credit). Swap in your own numbers if preferred.")
 
 # 4
 s=new(); head(s,4,"Square-Root Voting and its Connection to QV")
 box(s,0.6,1.9,5.6,1.3,VIOLET)
-text(s,0.6,1.9,5.6,1.3,"votes ∝ √tokens",size=36,color=BG,font=H,bold=True,align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
+text(s,0.6,1.9,5.6,1.3,"votes = √tokens",size=36,color=BG,font=H,bold=True,align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
 box(s,7.15,1.9,5.6,1.3,LIME)
-text(s,7.15,1.9,5.6,1.3,"cost = v²",size=36,color=BG,font=H,bold=True,align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
+text(s,7.15,1.9,5.6,1.3,"cost = votes²",size=36,color=BG,font=H,bold=True,align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
 text(s,6.2,1.9,0.95,1.3,"⇄",size=36,color=WHITE,font=H,bold=True,align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
-# Left: bullets (shortened to fit above the definition bar)
-text(s,0.6,3.4,6.3,2.4,["Votes grow with the square root of tokens, so buying more tokens buys influence at a diminishing rate","A voter who cares twice as much gets twice the influence by buying 4× as many votes","Checks majority power: raises the Nakamoto coefficient for governance","Dissuades large buyers from harvesting votes from sellers"],size=14,bullet=True)
-# Right: the link
-box(s,7.15,3.4,5.6,2.4,PANEL)
-text(s,7.4,3.5,5.1,0.4,"THE LINK",size=13,color=LIME,font=H,bold=True)
-text(s,7.4,3.9,5.1,1.85,["Square-root voting is a specific variant of QV.","It is easier to explain and needs no explicit payment.","Any power function with exponent in (0,1) works: near 1 is more efficient, near 0 is more equitable."],size=14,font=H,bold=True,after=6)
+# Left: the link
+box(s,0.6,3.5,6.0,2.3,PANEL)
+text(s,0.9,3.65,5.4,0.4,"THE LINK",size=13,color=LIME,font=H,bold=True)
+text(s,0.9,4.15,5.4,1.6,["Same curve, read in opposite directions","Square-root voting is a variant of QV","Easier to explain, no explicit payment"],size=18,bullet=True,after=8)
+# Right: both methods
+box(s,6.75,3.5,6.0,2.3,PANEL)
+text(s,7.05,3.65,5.4,0.4,"WHAT IT DOES (BOTH METHODS)",size=13,color=VIOLET,font=H,bold=True)
+text(s,7.05,4.15,5.4,1.6,["100× the tokens buys only 10× the votes","Raises the Nakamoto coefficient vs. one-token-one-vote"],size=18,bullet=True,after=8)
 # Bottom: definition
 box(s,0.6,6.0,12.15,0.9,VIOLET)
 text(s,0.9,6.0,11.6,0.9,["NAKAMOTO COEFFICIENT: the minimum number of independent holders who could together control a majority of voting power. Higher = more decentralized."],size=15,color=BG,bold=True,anchor=MSO_ANCHOR.MIDDLE)
-notes(s,"Source: Jump Crypto. Square root voting addresses the operational concerns of QV: it's easier to explain and doesn't require explicit payment. Rationale: in one-person-one-vote all voters influence the election equally regardless of how much they care, whereas in square-root voting a voter who cares twice as much can influence the election twice as much by purchasing 4x as many votes. Vitalik frames the same idea as the power of a voter being proportional to the square root of the resources they commit. Nakamoto coefficient: the smallest number of independent entities that would need to collude to control a majority of a system (here, of voting power). Because square-root voting compresses large holders' influence, more holders are needed to reach a majority, so the coefficient rises.")
+notes(s,"Source: Jump Crypto. Square-root voting and QV are the same curve read in opposite directions: in QV, v votes cost v^2; in square-root voting, t tokens buy sqrt(t) votes. Square-root voting is a specific variant of QV that addresses its operational concerns: it's easier to explain and doesn't require explicit payment. Because both compress large balances, they dampen large holders equally. Example: 100x the tokens buys only 10x the votes. Nakamoto coefficient: the smallest number of independent entities that would need to collude to control a majority of voting power. The notes make the comparison against one-token-one-vote (not against QV): e.g. a holder with 64 of 100 tokens controls a majority alone under token weighting (coefficient 1), but under square-root weighting needs about 15 small holders to join (coefficient about 16). Caveat: splitting into many wallets (Sybil attack) undoes this for both methods.")
 
 # 5
 s=new(); head(s,5,"Do they Work? Problems Addressed by QV & Square-Root Voting")
